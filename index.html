@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0b0e" />
+<meta name="description" content="seat.view shows an approximate 3D view from the seats of Kaloor stadium, Kochi, before you go." />
+<title>seat.view — see the view from your seat at Kaloor</title>
+<!-- the card shown when a link is shared; %SITE_URL% is filled in when building (vite.config.js) -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="seat.view" />
+<meta property="og:title" content="seat.view — know your view before match day" />
+<meta property="og:description" content="An approximate 3D view from the seats of Kaloor stadium, Kochi. Not for official booking." />
+<meta property="og:image" content="%SITE_URL%img/share.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Kaloor stadium at night in 3D, with the words Know your view before match day" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/svg+xml" href="/logo.svg" />
+<link rel="preload" as="image" href="/img/views/east-middle-night.jpg" />
+</head>
+<body>
+
+<main>
+  <section class="stage" id="stage">
+    <!-- the whole first screen is the view from the chosen seat -->
+    <div class="scene" id="scene" aria-hidden="true">
+      <img class="shown" src="/img/views/east-middle-night.jpg" alt="" width="2048" height="1152" />
+      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="2048" height="1152" />
+    </div>
+
+    <header class="top">
+      <a class="logo" href="./">
+        <img src="/logo.svg" alt="" width="34" height="34" />
+        <span class="word">seat<em>.view</em></span>
+      </a>
+      <a class="quiet" href="./stadium.html">Explore<span> the stadium</span></a>
+    </header>
+
+    <div class="headline">
+      <h1>Know your view <em>before match day.</em></h1>
+      <p>Kaloor stadium, Kochi, built in 3D. Choose a stand.</p>
+    </div>
+
+    <div class="dock">
+      <div class="stands" id="stands" role="group" aria-label="Stand"></div>
+
+      <div class="card">
+        <svg class="plan" viewBox="12 0 296 232" aria-hidden="true">
+          <g id="mapZones"></g>
+          <rect class="field" x="121" y="90" width="78" height="52" rx="4"/>
+        </svg>
+
+        <div class="seat" aria-live="polite">
+          <h2 id="viewName">East Gallery</h2>
+          <p id="viewSeat">Middle level · Row 5 · Seat 114</p>
+          <p class="facts" id="viewFacts">91 m to centre · 14.8 m high · Covered</p>
+        </div>
+
+        <div class="switches">
+          <div class="switch" id="levels" role="group" aria-label="Level">
+            <button type="button" data-level="Middle">Middle</button>
+            <button type="button" data-level="Upper">Upper</button>
+          </div>
+          <div class="switch" role="group" aria-label="Time of day">
+            <button type="button" data-time="day">Day</button>
+            <button type="button" data-time="night">Night</button>
+          </div>
+        </div>
+
+        <a class="enter" id="viewOpen" href="./stadium.html?stand=east&amp;level=middle&amp;view=seat&amp;crowd=on&amp;time=night">
+          Sit here <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <p class="disclaimer">Only a 3D view made from pictures, not accurate enough for official booking. <a href="https://www.district.in/events/kerala-blasters-fc-isl-2026-27-ticket-booking" target="_blank" rel="noopener">Book on district.in <span aria-hidden="true">↗</span></a></p>
+    </div>
+  </section>
+
+  <section class="part ways paper" id="ways" aria-labelledby="moreTitle">
+    <div class="ways-pin">
+      <header class="part-head">
+        <i class="ticks" aria-hidden="true"></i>
+        <h2 id="moreTitle">More than a seat.</h2>
+        <div>
+          <p class="label">The experience</p>
+          <p>The same stadium, three ways in.</p>
+        </div>
+      </header>
+
+      <div class="ways-window">
+        <div class="ways-track" id="waysTrack">
+        <article class="story">
+          <a class="shot" href="./stadium.html?crowd=on&amp;time=night" tabindex="-1" aria-hidden="true">
+            <img src="/img/crowd.jpg" alt="" loading="lazy" width="1600" height="900" />
+          </a>
+          <div>
+            <h3>Match-day crowd</h3>
+            <p>Fill the bowl and see what a seat feels like when everyone has turned up.</p>
+            <ul>
+              <li>Supporters' banners and flags</li>
+              <li>The heads of the rows in front of you</li>
+              <li>One button to switch it off again</li>
+            </ul>
+            <a class="go" href="./stadium.html?crowd=on&amp;time=night">Fill the stands <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="story">
+          <a class="shot" href="./stadium.html?players=on&amp;look=tunnel" tabindex="-1" aria-hidden="true">
+            <img src="/img/players.jpg" alt="" loading="lazy" width="1600" height="900" />
+          </a>
+          <div>
+            <h3>The walk-out</h3>
+            <p>Watch the teams come through the players' entrance and take the pitch.</p>
+            <ul>
+              <li>Walk-out, line-up and kick-off</li>
+              <li>An animated match you can pause</li>
+              <li>Replay the walk-out whenever you like</li>
+            </ul>
+            <a class="go" href="./stadium.html?players=on&amp;look=tunnel">Bring on the players <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="story">
+          <a class="shot" href="./stadium.html" tabindex="-1" aria-hidden="true">
+            <img src="/img/day.jpg" alt="" loading="lazy" width="1600" height="900" />
+          </a>
+          <div>
+            <h3>The whole ground</h3>
+            <p>Step back and circle the stadium and the streets of Kaloor around it.</p>
+            <ul>
+              <li>Orange roof, teal frame and floodlights</li>
+              <li>Overview, from above, pitch side and entrance</li>
+              <li>Drag to turn, scroll or pinch to zoom</li>
+            </ul>
+            <a class="go" href="./stadium.html">Fly around <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        </div>
+      </div>
+
+      <div class="ways-steps" role="group" aria-label="Show a story">
+        <button type="button" aria-label="Match-day crowd"></button>
+        <button type="button" aria-label="The walk-out"></button>
+        <button type="button" aria-label="The whole ground"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="lightTitle">
+    <header class="part-head">
+      <i class="ticks" aria-hidden="true"></i>
+      <h2 id="lightTitle">Same seat, two moods.</h2>
+      <div>
+        <p class="label">Day and night</p>
+        <p>Drag across the picture: a quiet afternoon on one side, match night on the other.</p>
+      </div>
+    </header>
+    <div class="split" id="split">
+      <img src="/img/views/south-upper-day.jpg" alt="View from the South Gallery on a quiet afternoon" loading="lazy" width="2048" height="1152" />
+      <img class="after" src="/img/views/south-upper-night.jpg" alt="The same view on match night with a full crowd" loading="lazy" width="2048" height="1152" />
+      <span class="tag left">Afternoon</span>
+      <span class="tag right">Match night</span>
+      <i class="handle" aria-hidden="true">‹ ›</i>
+      <input type="range" id="splitRange" min="0" max="100" value="50" aria-label="Share of the picture shown as afternoon" />
+    </div>
+    <p class="note">South Gallery, upper level</p>
+  </section>
+
+  <section class="part paper" aria-labelledby="insideTitle">
+    <header class="part-head">
+      <i class="ticks" aria-hidden="true"></i>
+      <h2 id="insideTitle">Once you’re inside.</h2>
+      <div>
+        <p class="label">Moving around</p>
+        <p>Move about as if you were looking for your place.</p>
+      </div>
+    </header>
+    <dl class="moves">
+      <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd><b>Along the row</b>One seat to the left or right</dd></div>
+      <div><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd><b>Between rows</b>Up goes further back, down comes closer</dd></div>
+      <div><dt><kbd class="wide">Shift</kbd><kbd>←</kbd></dt><dd><b>Turn your head</b>Hold Shift with any arrow</dd></div>
+      <div><dt><kbd class="wide">Click</kbd></dt><dd><b>Jump to a seat</b>Pick any seat you can see</dd></div>
+      <div><dt><kbd class="wide">Drag</kbd></dt><dd><b>Look around</b>With a mouse or a finger</dd></div>
+      <div><dt><kbd class="wide">Esc</kbd></dt><dd><b>Step out</b>Back to the whole stadium</dd></div>
+    </dl>
+    <p class="note">On a phone, use the arrow buttons on the seat card.</p>
+  </section>
+
+  <section class="part paper" aria-labelledby="askTitle">
+    <header class="part-head">
+      <i class="ticks" aria-hidden="true"></i>
+      <h2 id="askTitle">Good to know.</h2>
+      <div>
+        <p class="label">Questions</p>
+      </div>
+    </header>
+    <details>
+      <summary>Is this an official seating plan?</summary>
+      <p>No. It is an independent model, not connected to the stadium owner or any club, and it does not sell tickets. For official booking, <a href="https://www.district.in/events/kerala-blasters-fc-isl-2026-27-ticket-booking" target="_blank" rel="noopener">visit district.in <span aria-hidden="true">↗</span></a></p>
+    </details>
+    <details>
+      <summary>Are the seat numbers the real ones?</summary>
+      <p>No. Rows and seat numbers were generated to fill the stands. Use them to compare places, not to find a seat on your ticket.</p>
+    </details>
+    <details>
+      <summary>How close is it to the real stadium?</summary>
+      <p>The outline and neighbourhood come from OpenStreetMap data. Stands and blocks follow the seating plan, read by eye, and the roof and banners were matched to photos. Rows, seat numbers, heights and distances are estimates.</p>
+    </details>
+    <details>
+      <summary>Do I need to install anything?</summary>
+      <p>No. It runs in your web browser. Older phones and computers may be slower, especially with the crowd turned on.</p>
+    </details>
+  </section>
+
+  <section class="last">
+    <img src="/img/views/north-upper-night.jpg" alt="" loading="lazy" width="2048" height="1152" />
+    <h2>Go and find <em>your seat.</em></h2>
+    <div class="foot">
+      <p class="label">seat.view</p>
+      <a class="button" href="./stadium.html">Open the stadium <span aria-hidden="true">→</span></a>
+      <p class="label">Kaloor · Kochi</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-top">
+    <div>
+      <a class="logo" href="./">
+        <img src="/logo.svg" alt="" width="34" height="34" />
+        <span class="word">seat<em>.view</em></span>
+      </a>
+      <p>The view from your seat at Kaloor stadium, Kochi.</p>
+    </div>
+    <nav aria-label="Explore">
+      <a href="./stadium.html">Open the stadium</a>
+      <a href="./stadium.html?crowd=on&amp;time=night">Match-day crowd</a>
+      <a href="./stadium.html?players=on&amp;look=tunnel">The walk-out</a>
+      <a href="#stage">Back to top ↑</a>
+    </nav>
+  </div>
+  <div class="foot-fine">
+    <p>Disclaimer: this is only a 3D view made from pictures. Seats, numbers, distances and banners are estimates, so it is not accurate enough for official booking. It is not an official seating plan or ticketing service, and it is not affiliated with the stadium owner, any club or District. <a href="https://www.district.in/events/kerala-blasters-fc-isl-2026-27-ticket-booking" target="_blank" rel="noopener">Book tickets on district.in <span aria-hidden="true">↗</span></a></p>
+    <p>Built on the open-source <a href="https://github.com/asif4517-git/JLN-STADIUM-KOCHI-3D-" target="_blank" rel="noopener">JLN Stadium Kochi simulation</a> by Asif, MIT licence (<a href="./LICENSE.txt" target="_blank" rel="noopener">licence text</a>). Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. 3D by Three.js. Fonts: Oswald and Sora (SIL Open Font License).</p>
+  </div>
+  <!-- change the name here -->
+  <p class="maker"><span>seat.view · 2026</span><span>A project by <strong>Your Name</strong></span></p>
+</footer>
+
+<script type="module" src="/src/home.js"></script>
+</body>
+</html>

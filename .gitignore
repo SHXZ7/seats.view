@@ -1,0 +1,10 @@
+node_modules/
+dist/
+
+# local only
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+DESIGNER-BRIEF.md

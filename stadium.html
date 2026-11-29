@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#08080a" />
+<meta name="description" content="Choose a seat at Kaloor stadium, Kochi, and see an approximate 3D view of the pitch from it." />
+<title>Stadium · seat.view</title>
+<!-- the card shown when a seat link is shared; %SITE_URL% is filled in when building (vite.config.js) -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="seat.view" />
+<meta property="og:title" content="See this seat at Kaloor stadium in 3D" />
+<meta property="og:description" content="Open the link to look at the pitch from this seat. An approximate 3D view, not for official booking." />
+<meta property="og:image" content="%SITE_URL%img/share.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Kaloor stadium at night in 3D, with the words Know your view before match day" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/svg+xml" href="/logo.svg" />
+</head>
+<body>
+<canvas id="view" aria-label="3D model of Kaloor stadium. Click a seat to see the view from it."></canvas>
+
+<header class="topbar">
+  <a class="brand glass" href="./" title="Back to the home page">
+    <img src="/logo.svg" alt="" width="38" height="38" />
+    <span>
+      <strong class="word">seat<em>.view</em></strong>
+      <small>← Home</small>
+    </span>
+  </a>
+  <div class="tools glass" role="toolbar" aria-label="Scene options">
+    <button id="crowd" aria-pressed="false" title="Show or hide the crowd">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2M16 5.4a3 3 0 0 1 0 5.6M18 14.2c1.7.8 2.7 2.4 3 4.8"/></svg>
+      <span class="text">Crowd off</span>
+    </button>
+    <button id="match" aria-pressed="false" title="Show or hide the players and the match">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l4.2 3-1.6 5h-5.2l-1.6-5zM12 3v4.6M16.2 10.6 20.6 9M14.6 15.6l2.7 3.7M9.4 15.6l-2.7 3.7M7.8 10.6 3.4 9"/></svg>
+      <span class="text">Players off</span>
+    </button>
+    <button id="sound" aria-pressed="false" title="Turn the sound of the fans on or off">
+      <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/></svg>
+      <span class="text">Sound off</span>
+    </button>
+    <button id="daynight" aria-pressed="false" title="Switch between day and night">
+      <svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg>
+      <svg viewBox="0 0 24 24" class="moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+      <span class="text">Day</span>
+    </button>
+    <i class="sep" aria-hidden="true"></i>
+    <button id="aboutOpen" title="About and credits">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+      <span class="text sr">About</span>
+    </button>
+  </div>
+</header>
+
+<div class="glass match-bar" id="matchBar" hidden>
+  <span class="live" aria-hidden="true"></span>
+  <output id="score" aria-live="polite"></output>
+  <button id="playPause">❚❚ Pause</button>
+  <button id="walkout" title="Players walk out again">Walk out</button>
+</div>
+
+<section class="glass panel" id="picker" aria-labelledby="pickerTitle">
+  <div class="panel-head">
+    <div>
+      <p class="eyebrow">Seat finder</p>
+      <h2 id="pickerTitle">Choose your seat</h2>
+    </div>
+    <button class="icon" id="closePicker" title="Hide this panel" aria-label="Hide seat finder">
+      <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+  </div>
+
+  <div class="map-card">
+    <svg class="map" viewBox="18 3 284 227" role="group" aria-label="Stand map">
+      <g id="mapZones"></g>
+      <g class="field" aria-hidden="true">
+        <rect x="121" y="90" width="78" height="52" rx="4"/>
+        <path d="M160 90v52M121 103h13v26h-13M199 103h-13v26h13"/>
+        <circle cx="160" cy="116" r="9"/>
+      </g>
+      <g class="names" id="mapNames" aria-hidden="true"></g>
+    </svg>
+  </div>
+
+  <div class="chosen"><h3 id="zoneName">East Gallery</h3><span class="chip" id="zoneLevel">Upper level</span></div>
+
+  <div class="levels" id="levels" role="group" aria-label="Level" hidden></div>
+
+  <div class="slider">
+    <label for="rowRange">Row</label>
+    <button class="icon" data-step="row:-1" aria-label="Previous row">−</button>
+    <input type="range" id="rowRange" min="1" max="1" value="1" />
+    <button class="icon" data-step="row:1" aria-label="Next row">+</button>
+    <span class="value"><output id="rowOut">1</output><small id="rowMax"></small></span>
+  </div>
+  <div class="slider">
+    <label for="numRange">Seat</label>
+    <button class="icon" data-step="num:-1" aria-label="Previous seat">−</button>
+    <input type="range" id="numRange" min="1" max="1" value="1" />
+    <button class="icon" data-step="num:1" aria-label="Next seat">+</button>
+    <span class="value"><output id="numOut">1</output><small id="numMax"></small></span>
+  </div>
+
+  <div class="panel-foot">
+    <button class="primary" id="go">View from this seat <span aria-hidden="true">→</span></button>
+    <p class="fine disclaimer">Only a 3D view made from pictures, not accurate enough for official booking. <a href="https://www.district.in/events/kerala-blasters-fc-isl-2026-27-ticket-booking" target="_blank" rel="noopener">Book on district.in <span aria-hidden="true">↗</span></a></p>
+  </div>
+</section>
+
+<button class="primary floating" id="openPicker" hidden>Choose your seat <span aria-hidden="true">→</span></button>
+
+<section class="glass seat-card" id="seatCard" hidden>
+  <div class="seat-id">
+    <div aria-live="polite">
+      <p class="eyebrow"><i></i>Approximate view</p>
+      <h2 id="where"></h2>
+      <p class="lead" id="which"></p>
+    </div>
+    <button class="share" id="shareSeat" title="Share this seat" aria-label="Share this seat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.3 10.8l7.4-4.1M8.3 13.2l7.4 4.1"/></svg>
+      <span class="text">Share</span>
+    </button>
+  </div>
+  <dl class="facts">
+    <div><dt>To centre</dt><dd id="fDist"></dd></div>
+    <div><dt>Eye height</dt><dd id="fHeight"></dd></div>
+    <div><dt>Roof</dt><dd id="fRoof"></dd></div>
+  </dl>
+  <div class="pad" role="group" aria-label="Move to a neighbouring seat">
+    <button data-move="up" title="One row up (Up arrow)" aria-label="Row up"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button>
+    <button data-move="left" title="Seat to the left (Left arrow)" aria-label="Seat to the left"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
+    <button data-move="down" title="One row down (Down arrow)" aria-label="Row down"><svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg></button>
+    <button data-move="right" title="Seat to the right (Right arrow)" aria-label="Seat to the right"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="actions">
+    <button class="primary" id="goal" title="See a goal celebrated near this seat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l4.2 3-1.6 5h-5.2l-1.6-5zM12 3v4.6M16.2 10.6 20.6 9M14.6 15.6l2.7 3.7M9.4 15.6l-2.7 3.7M7.8 10.6 3.4 9"/></svg>
+      <span class="text">Goal celebration</span>
+    </button>
+    <button id="compare">Save to compare</button>
+    <button id="back">Exit view</button>
+  </div>
+  <button class="icon shrink" id="shrink" title="Make this card smaller" aria-label="Make the seat card smaller" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg>
+  </button>
+  <p class="saved" id="savedLine" hidden></p>
+  <div class="booking">
+    <p>Only a 3D view made from pictures. Not accurate enough for official booking.</p>
+    <a class="book" href="https://www.district.in/events/kerala-blasters-fc-isl-2026-27-ticket-booking" target="_blank" rel="noopener" title="Opens district.in in a new tab">Book tickets <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+
+<div class="goal-flash" id="goalFlash" role="status" hidden><strong>GOAL!</strong><span id="goalWhere"></span></div>
+
+<p class="glass look-hint" id="lookHint" hidden>Arrows or click a seat to move · drag to look</p>
+<div class="glass tip" id="tip" hidden></div>
+
+<nav class="glass views" id="views" aria-label="Views">
+  <button data-view="overview" class="on">Overview</button>
+  <button data-view="above">From above</button>
+  <button data-view="pitch">Pitch side</button>
+  <button data-view="tunnel">Entrance</button>
+</nav>
+
+<p class="attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
+<div class="glass toast" id="toast" role="status"></div>
+
+<dialog id="share" class="glass" aria-labelledby="shareTitle">
+  <div class="panel-head">
+    <div>
+      <h2 id="shareTitle">Share this seat</h2>
+      <p class="lead" id="shareName"></p>
+    </div>
+    <button class="icon" id="shareClose" aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="share-ways">
+    <a class="book whatsapp" id="shareWhatsapp" target="_blank" rel="noopener">Send on WhatsApp <span aria-hidden="true">↗</span></a>
+    <button id="shareMore" hidden>More apps</button>
+  </div>
+  <div class="share-link">
+    <input type="text" id="shareLink" readonly aria-label="Link to this seat" size="1" />
+    <button id="shareCopy">Copy link</button>
+  </div>
+  <p class="fine" id="shareNote"></p>
+</dialog>
+
+<dialog id="compareView" class="glass" aria-labelledby="compareTitle">
+  <div class="panel-head">
+    <div>
+      <h2 id="compareTitle">Compare seats</h2>
+      <p class="lead" id="compareSummary"></p>
+    </div>
+    <button class="icon" id="compareClose" aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="pair" id="comparePair"></div>
+  <div class="pair-foot">
+    <p class="fine">Approximate 3D views, both looking at the centre spot.</p>
+    <button id="compareClear">Clear saved seat</button>
+  </div>
+</dialog>
+
+<dialog id="about" class="glass">
+  <div class="panel-head">
+    <h2>About this view</h2>
+    <button class="icon" id="aboutClose" aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <p>A 3D look at the <b>Jawaharlal Nehru International Stadium, Kaloor, Kochi</b>, made to show the view from the stands before you go.</p>
+  <p>This is only a 3D view made from pictures. Seat positions, numbers and distances are estimates, so it is not accurate enough for official booking. <a href="https://www.district.in/events/kerala-blasters-fc-isl-2026-27-ticket-booking" target="_blank" rel="noopener">Book tickets on district.in <span aria-hidden="true">↗</span></a></p>
+  <h3>How to use</h3>
+  <ul>
+    <li>Pick a stand, row and seat, or tap a seat in the stadium.</li>
+    <li>Drag to turn the view. Scroll or pinch to zoom in on the place you are pointing at; zoom out to return to the whole stadium.</li>
+    <li>Turn the crowd on to see a match-day view, with heads in front of you.</li>
+    <li>Turn the players on to watch them walk out and play. The match is an animation, not a real fixture.</li>
+    <li>In a seat view, the arrow keys move one seat left or right and one row up or down. Click any seat to jump to it.</li>
+    <li>Shift + arrow keys turn the view. Esc leaves a seat view.</li>
+    <li>Goal celebration shows a goal celebrated at the closest point of the pitch to your seat. Sound on adds the noise of the fans, made by your browser.</li>
+    <li>Save a seat, move to another and press Compare views to see both side by side.</li>
+    <li>Share in a seat view gives a link that opens that exact seat. Nothing is sent until you choose where it goes.</li>
+  </ul>
+  <h3>Credits</h3>
+  <p class="fine">Built on the open-source <a href="https://github.com/asif4517-git/JLN-STADIUM-KOCHI-3D-" target="_blank" rel="noopener">JLN Stadium Kochi simulation</a> by Asif, MIT licence (<a href="./LICENSE.txt" target="_blank" rel="noopener">licence text</a>).<br>
+  Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). 3D by Three.js (MIT). Fonts: Sora, Oswald and Noto Sans Malayalam (SIL Open Font License).<br>
+  Not affiliated with the stadium owner or any club.</p>
+</dialog>
+
+<div id="loader">
+  <div class="loadmark"><div class="ring"></div><img src="/logo.svg" alt="" width="56" height="56" /></div>
+  <h2 class="word">seat<em>.view</em></h2>
+  <p>Preparing the stadium</p>
+  <div class="loadbar"><i id="loadBar"></i></div>
+  <div id="loadStep" role="status">Starting</div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
