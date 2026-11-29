@@ -79,6 +79,7 @@ npm run preview   # try the production build
 | `&crowd=on` | Crowd on |
 | `&players=on` | Players on |
 | `&look=tunnel` | Entrance view |
+| `&from=linkedin` | Counts the visit as from `linkedin`, `instagram`, `whatsapp` or `share` |
 
 Example: `stadium.html?stand=east&level=upper&row=5&seat=134&view=seat&time=night`
 
@@ -93,11 +94,32 @@ The site is static: build it and host the `dist` folder anywhere.
 
 The picture shown when a link is shared needs the site's full address. Netlify, Vercel and Cloudflare Pages are detected during their builds. Anywhere else, set `MY_ADDRESS` in [`vite.config.js`](vite.config.js), or the `SITE_URL` environment variable, and build again.
 
+## Usage counts
+
+The site can count visits, the stands people look from and the features they use, and show them on a private page at `/stats`. Only daily totals are saved: no names, IP addresses or cookies. Browsers that ask not to be tracked are not counted.
+
+This part needs [Cloudflare Pages](https://developers.cloudflare.com/pages/) with Pages Functions and a D1 database. Anywhere else the site works as before, without counts.
+
+1. In the Cloudflare dashboard, create a **D1 database** (any name).
+2. In the Pages project, open **Settings → Bindings** and add a **D1 database** binding with the variable name `DB`.
+3. Open **Settings → Variables and Secrets** and add `STATS_PASSWORD` as an **encrypted** secret. Use a long password.
+4. Deploy again. The table is created on the first use.
+
+To try it on your computer, copy `.dev.vars.example` to `.dev.vars`, then:
+
+```bash
+npm run build
+npx wrangler pages dev dist --d1 DB=local
+```
+
 ## Project layout
 
 ```text
 index.html            home page
 stadium.html          the 3D stadium
+stats.html            private usage page
+functions/api/        counting and reading usage (Cloudflare Pages Functions)
+server/               database helper for them
 src/
   00-core.js          renderer, sky and lighting
   10-stadium.js       the seating bowl
@@ -114,6 +136,7 @@ src/
   50-ui.js            seat finder and seat view
   52/53               sharing and comparing
   zones.js            stands and blocks
+  count.js            anonymous usage counts
 public/               logo, pictures, fonts and map data
 ```
 

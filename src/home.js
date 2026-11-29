@@ -6,6 +6,9 @@ import '@fontsource/oswald/700.css';
 import './home.css';
 import { ZONES, entryShape, mapShape } from './zones.js';
 import { VIEWS } from './stand-views.js';
+import { startCounting } from './count.js';
+
+startCounting('home');
 
 /* The first screen is the view from a seat. Choosing a stand, level or time of
    day changes the whole picture and the details of the seat below it. */

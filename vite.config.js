@@ -36,7 +36,7 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 900,
     rolldownOptions: {
-      input: { home: 'index.html', stadium: 'stadium.html' },
+      input: { home: 'index.html', stadium: 'stadium.html', stats: 'stats.html' },
       output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/]three/ }] } }
     }
   }

@@ -18,6 +18,7 @@ export function seatLink(seat, scene) {
   if (scene.night) q.set('time', 'night');
   if (scene.crowd) q.set('crowd', 'on');
   if (scene.players) q.set('players', 'on');
+  q.set('from', 'share');   // counted as a visit from a shared link
   return url.href;
 }
 

@@ -12,6 +12,7 @@ import { roar, setSound, soundOn } from './39-sound.js';
 import { CAM, VIEWS, endGlance, glanceAt, lookFrom, orbitTo, setFraming } from './40-controls.js';
 import { initShare, openShare } from './52-share.js';
 import { initCompare, openCompare } from './53-compare.js';
+import { count } from './count.js';
 
 /* =========================================================================
    INTERFACE — seat finder, seat view card, view bar and dialogs
@@ -174,7 +175,17 @@ function faceStand() {
   orbitTo({ theta: seat.angle + Math.PI, phi: 0.8, dist: 290, ty: 6 });
 }
 
+/* count the stand being looked from, once, not every move along its seats */
+let countedStand = '';
+function countStand() {
+  const key = seat.zone.tiers.length > 1 ? `${seat.zone.id}:${seat.level.toLowerCase()}` : seat.zone.id;
+  if (key === countedStand) return;
+  countedStand = key;
+  count(['stand', key]);
+}
+
 function lookAtPitch() {
+  countStand();
   setViewer(seat.index);
   lookFrom(seat.eye, new THREE.Vector3(0, 0.5, 0));
 }
@@ -209,6 +220,7 @@ function openSeat() {
 }
 
 function leaveSeat() {
+  countedStand = '';
   resetParty();
   setViewing(false);
   setViewer(-1);

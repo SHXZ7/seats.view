@@ -4,6 +4,9 @@ dist/
 # local only
 .env
 .env.*
+.dev.vars*
+!.dev.vars.example
+.wrangler/
 *.log
 .DS_Store
 Thumbs.db

@@ -21,3 +21,6 @@ import './39-sound.js';
 import './40-controls.js';
 import './50-ui.js';
 import './60-main.js';
+import { startCounting } from './count.js';
+
+startCounting('stadium');
