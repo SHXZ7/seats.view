@@ -127,6 +127,10 @@ public/               logo, pictures, fonts and map data
 
 Corrections from people who know the ground are welcome, especially row and seat numbers for a block.
 
+## Author
+
+Built by **Mohammed Shaaz**. For anything, write to [shaazney123@gmail.com](mailto:shaazney123@gmail.com).
+
 ## Credits
 
 - Built on the open-source [JLN Stadium Kochi simulation](https://github.com/asif4517-git/JLN-STADIUM-KOCHI-3D-) by **Asif**, MIT licence (see [`LICENSE`](LICENSE))
