@@ -39,6 +39,14 @@ for (const [id, short] of ORDER) {
   stands.set(id, { zone, button });
 }
 
+// the blocks without a picture here are all in the stadium's seat finder
+const more = document.createElement('a');
+more.href = './stadium.html';
+more.className = 'block';
+more.setAttribute('aria-label', 'More blocks, in the full seat finder');
+more.innerHTML = 'More<span> blocks</span>';
+$('#stands').append(more);
+
 // the small plan only shows where the chosen stand is
 for (const zone of ZONES) {
   const path = document.createElementNS(SVG, 'path');

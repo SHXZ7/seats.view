@@ -10,7 +10,7 @@ import { celebrate, matchInfo, onMatchChange, setMatch, setPlaying, walkOut } fr
 import { dropConfetti, stopConfetti } from './38-confetti.js';
 import { roar, setSound, soundOn } from './39-sound.js';
 import { CAM, VIEWS, endGlance, glanceAt, lookFrom, orbitTo, setFraming } from './40-controls.js';
-import { initShare, openShare } from './52-share.js';
+import { initShare, openShare, seatQuery } from './52-share.js';
 import { initCompare, openCompare } from './53-compare.js';
 import { count } from './count.js';
 
@@ -54,6 +54,49 @@ function defaultSeat(zoneId, tier) {
   const rows = z.rows[tier ?? z.tiers[0]];
   const row = Math.ceil(rows.length * 0.4);
   return getSeat(zoneId, tier ?? z.tiers[0], row, Math.ceil(rows[row - 1].length * 0.45));
+}
+
+/* what is switched on, for links to a seat */
+function scene() {
+  const on = (id) => $(id).getAttribute('aria-pressed') === 'true';
+  return { night: S.hour >= 18.5, crowd: on('#crowd'), players: on('#match') };
+}
+
+/* ----------------------- keeping the visitor's place ---------------------- */
+/* A reload (phones often reload a tab on their own) should come back to the
+   same seat, so the address follows it, and the seat saved for comparing is
+   kept for as long as the tab is open. */
+const SAVED = 'seatview-saved-seat';
+let picked = false;         // a seat has been chosen, by a link or the visitor
+let addressTimer = 0;
+
+function writeAddress() {
+  clearTimeout(addressTimer);
+  if (!picked) return;
+  const url = new URL(location.href);
+  url.search = seatQuery(seat, scene(), viewing());
+  history.replaceState(history.state, '', url);
+}
+/* waits for the moving to stop: browsers limit how often the address changes */
+function remember() {
+  clearTimeout(addressTimer);
+  addressTimer = setTimeout(writeAddress, 300);
+}
+
+function keepSaved(next) {
+  saved = next;
+  try {
+    if (next) sessionStorage.setItem(SAVED, JSON.stringify([next.zone.id, next.tier, next.row, next.num]));
+    else sessionStorage.removeItem(SAVED);
+  } catch { /* storage is switched off: kept until the page closes */ }
+}
+function savedBefore() {
+  try {
+    const [id, tier, row, num] = JSON.parse(sessionStorage.getItem(SAVED));
+    return ZONES.some(z => z.id === id) ? getSeat(id, tier, row, num) : null;
+  } catch {
+    return null;    // nothing kept
+  }
 }
 
 /* ------------------------------ stand map ------------------------------ */
@@ -106,6 +149,16 @@ function drawLevels() {
   }));
 }
 
+/* the phone's row and seat lists, which take the sliders' place */
+function fillPick(key, word, value, max) {
+  const list = $(`#${key}Pick`);
+  if (list.length !== max) {
+    list.replaceChildren(...Array.from({ length: max }, (_, i) => new Option(`${word} ${i + 1}`, i + 1)));
+  }
+  list.value = value;
+  $(`#${key}Picked`).textContent = `${word} ${value}`;
+}
+
 /* shift the 3D picture away from whatever panel is open */
 function frameScene() {
   const panel = viewing() ? $('#seatCard') : $('#picker');
@@ -139,6 +192,7 @@ function render() {
     range.style.setProperty('--fill', `${(value - 1) / Math.max(1, max - 1) * 100}%`);
     $(`#${key}Out`).textContent = value;
     $(`#${key}Max`).textContent = `of ${max}`;
+    fillPick(key, key === 'row' ? 'Row' : 'Seat', value, max);
   }
   $('#where').textContent = seat.zone.name;
   $('#which').textContent = `${category(seat)} · Row ${seat.row} · Seat ${seat.num}`;
@@ -160,6 +214,8 @@ function render() {
 /* choose a seat; in the seat view the camera follows */
 function choose(next, { turnTo = false } = {}) {
   seat = next;
+  picked = true;
+  remember();
   render();
   if (viewing()) {
     lookAtPitch();
@@ -177,8 +233,9 @@ function faceStand() {
 
 /* count the stand being looked from, once, not every move along its seats */
 let countedStand = '';
+const standKey = () => seat.zone.tiers.length > 1 ? `${seat.zone.id}:${seat.level.toLowerCase()}` : seat.zone.id;
 function countStand() {
-  const key = seat.zone.tiers.length > 1 ? `${seat.zone.id}:${seat.level.toLowerCase()}` : seat.zone.id;
+  const key = standKey();
   if (key === countedStand) return;
   countedStand = key;
   count(['stand', key]);
@@ -195,6 +252,7 @@ function jumpTo(index) {
   if (index < 0 || index === seat.index) return;
   resetParty();
   seat = describe(index);
+  remember();
   render();
   lookAtPitch();
   frameScene();
@@ -213,6 +271,8 @@ function setViewing(on) {
 }
 
 function openSeat() {
+  picked = true;
+  remember();
   setViewing(true);
   markSeat(-1);
   lookAtPitch();
@@ -221,6 +281,7 @@ function openSeat() {
 
 function leaveSeat() {
   countedStand = '';
+  remember();
   resetParty();
   setViewing(false);
   setViewer(-1);
@@ -396,6 +457,8 @@ export function initUI() {
   const move = (row, num) => choose(getSeat(seat.zone.id, seat.tier, row, num));
   $('#rowRange').addEventListener('input', (e) => move(+e.target.value, seat.num));
   $('#numRange').addEventListener('input', (e) => move(seat.row, +e.target.value));
+  $('#rowPick').addEventListener('change', (e) => move(+e.target.value, seat.num));
+  $('#numPick').addEventListener('change', (e) => move(seat.row, +e.target.value));
   $$('[data-step]').forEach(b => b.addEventListener('click', () => {
     const [key, d] = b.dataset.step.split(':');
     move(seat.row + (key === 'row' ? +d : 0), seat.num + (key === 'num' ? +d : 0));
@@ -406,12 +469,12 @@ export function initUI() {
   $$('[data-move]').forEach(b => b.addEventListener('click', () => step(b.dataset.move)));
   $('#compare').addEventListener('click', () => {
     if (!saved) {
-      saved = seat;
+      keepSaved(seat);
       showToast('Seat saved. Choose another seat to compare.');
       render();
       frameScene();
     } else if (saved.index === seat.index) {
-      saved = null;
+      keepSaved(null);
       showToast('Saved seat cleared');
       render();
     } else {
@@ -420,8 +483,8 @@ export function initUI() {
         name: label,
         viewer: seat.index,
         // sit in either seat; the other one stays saved, to flip back to
-        onSit: (chosen, other) => { saved = other; choose(chosen); },
-        onClear: () => { saved = null; render(); showToast('Saved seat cleared'); }
+        onSit: (chosen, other) => { keepSaved(other); choose(chosen); },
+        onClear: () => { keepSaved(null); render(); showToast('Saved seat cleared'); }
       });
     }
   });
@@ -479,10 +542,10 @@ export function initUI() {
 
   initShare();
   initCompare();
-  const on = (id) => $(id).getAttribute('aria-pressed') === 'true';
-  $('#shareSeat').addEventListener('click', () => {
-    openShare(seat, label(seat), { night: S.hour >= 18.5, crowd: on('#crowd'), players: on('#match') });
-  });
+  $('#shareSeat').addEventListener('click', () => openShare(seat, label(seat), scene()));
+  // added after the switches' own handlers, so these see what is now on
+  for (const id of ['#crowd', '#match', '#daynight']) $(id).addEventListener('click', remember);
+  addEventListener('pagehide', writeAddress);
 
   addEventListener('keydown', (e) => {
     // an open window takes the keys, so Esc closes it without leaving the seat
@@ -497,6 +560,7 @@ export function initUI() {
   wirePicking();
 
   seat = defaultSeat('east');
+  saved = savedBefore();
   render();
   markSeat(seat.index);
   frameScene();
@@ -520,7 +584,11 @@ function openFromLink(query) {
   if (query.get('crowd') === 'on') $('#crowd').click();
   if (query.get('players') === 'on') $('#match').click();
   if (query.get('look') === 'tunnel') showView('tunnel');
-  if (query.get('view') === 'seat') openSeat();
+  if (query.get('view') !== 'seat') return;
+  // coming back to a seat by reloading is not another seat view to count
+  const arrived = performance.getEntriesByType('navigation')[0]?.type;
+  if (arrived === 'reload' || arrived === 'back_forward') countedStand = standKey();
+  openSeat();
 }
 
 provide('onHourChanged', () => onHourChanged);

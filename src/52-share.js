@@ -6,19 +6,25 @@
 
 const $ = (s) => document.querySelector(s);
 
-/* the address of this seat; `scene` says what is switched on */
-export function seatLink(seat, scene) {
-  const url = new URL('stadium.html', location.href);
-  const q = url.searchParams;
-  q.set('stand', seat.zone.id);
+/* a seat as the settings in an address; `scene` says what is switched on,
+   `view` whether to sit in it or only choose it */
+export function seatQuery(seat, scene, view) {
+  const q = new URLSearchParams({ stand: seat.zone.id });
   if (seat.zone.tiers.length > 1) q.set('level', seat.level.toLowerCase());
   q.set('row', seat.row);
   q.set('seat', seat.num);
-  q.set('view', 'seat');
+  if (view) q.set('view', 'seat');
   if (scene.night) q.set('time', 'night');
   if (scene.crowd) q.set('crowd', 'on');
   if (scene.players) q.set('players', 'on');
-  q.set('from', 'share');   // counted as a visit from a shared link
+  return q;
+}
+
+/* the address to send someone, to open this seat */
+export function seatLink(seat, scene) {
+  const url = new URL('stadium.html', location.href);
+  url.search = seatQuery(seat, scene, true);
+  url.searchParams.set('from', 'share');   // counted as a visit from a shared link
   return url.href;
 }
 
@@ -30,14 +36,14 @@ function reach(host) {
   if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)) {
     return 'For now this link only works on the same Wi-Fi, while the computer running the site is on.';
   }
-  return 'The view is an approximation made from pictures. Check your seat when you book.';
+  return 'Row and seat numbers are estimates, not ticket numbers. Check your seat when you book.';
 }
 
 let message = '';
 
 export function openShare(seat, name, scene) {
   const link = seatLink(seat, scene);
-  message = `My view from ${name} at Kaloor stadium (approximate 3D view)`;
+  message = `My view from ${name} at Kaloor stadium (approximate 3D view, not a ticket seat number)`;
   $('#shareName').textContent = name;
   $('#shareLink').value = link;
   $('#shareWhatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${message}: ${link}`)}`;

@@ -55,9 +55,11 @@ h3 { font-weight: 600; }
 /* ---------------- the dock ---------------- */
 .dock { margin-top: auto; width: 100%; max-width: 1020px; align-self: center; padding: 20px var(--edge) clamp(14px, 2.4vh, 28px); display: grid; justify-items: center; gap: 8px; }
 .stands { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 5px; border-radius: 999px; background: var(--dock); border: 1px solid var(--line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-.stands button { min-width: 40px; padding: 8px 15px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 500 13px var(--sans); cursor: pointer; transition: background .2s, color .2s; }
-.stands button:hover { color: var(--ink); background: rgba(255, 255, 255, .08); }
+.stands :is(button, a) { min-width: 40px; padding: 8px 15px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 500 13px var(--sans); cursor: pointer; transition: background .2s, color .2s; }
+.stands :is(button, a):hover { color: var(--ink); background: rgba(255, 255, 255, .08); }
 .stands button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+/* the way to every other block, in the stadium itself */
+.stands a { color: var(--accent); text-align: center; text-decoration: none; white-space: nowrap; }
 /* a hairline between the galleries and the lower blocks */
 .stands button.block:nth-of-type(5) { position: relative; margin-left: 12px; }
 .stands button.block:nth-of-type(5)::before { content: ''; position: absolute; left: -9px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
@@ -217,10 +219,11 @@ footer { padding: clamp(48px, 8vh, 90px) max(var(--edge), calc((100% - 1200px) /
   .scene::after, .scene[data-time="day"]::after { background: linear-gradient(180deg, var(--bg) 0%, transparent 14%, transparent 76%, var(--bg) 100%); }
   .scene img { object-position: center; transform: none; }
   .dock { margin-top: -18px; padding-top: 0; }
-  /* two tidy rows: the four galleries, then the seven lower choices */
-  .stands { display: grid; grid-template-columns: repeat(28, 1fr); gap: 4px 0; width: 100%; border-radius: 20px; }
-  .stands button { grid-column: span 7; min-width: 0; padding: 9px 2px; }
-  .stands button.block { grid-column: span 4; font-size: 12px; }
+  /* two tidy rows: the four galleries, then the seven lower choices and "More" */
+  .stands { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px 0; width: 100%; border-radius: 20px; }
+  .stands :is(button, a) { grid-column: span 2; min-width: 0; padding: 9px 2px; }
+  .stands :is(button, a).block { grid-column: span 1; font-size: 12px; }
+  .stands a span { display: none; }
   .stands button.block:nth-of-type(5) { margin-left: 0; }
   .stands button.block:nth-of-type(5)::before { display: none; }
   .card { flex-wrap: wrap; padding: 16px; gap: 14px; }
@@ -260,6 +263,8 @@ footer { padding: clamp(48px, 8vh, 90px) max(var(--edge), calc((100% - 1200px) /
 /* very narrow windows: a shorter button so it never meets the name */
 @media (max-width: 360px) {
   .quiet span { display: none; }
+  /* eight choices in one row need smaller words to stay apart */
+  .stands :is(button, a).block { font-size: 10.5px; padding-inline: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
