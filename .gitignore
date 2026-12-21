@@ -2,8 +2,6 @@ node_modules/
 dist/
 
 # local only
-.env
-.env.*
 .dev.vars*
 !.dev.vars.example
 .wrangler/
@@ -11,3 +9,4 @@ dist/
 .DS_Store
 Thumbs.db
 DESIGNER-BRIEF.md
+config.bat
